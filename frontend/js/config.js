@@ -1,13 +1,17 @@
 window.APP_CONFIG = {
   SHEET_URL: 'https://docs.google.com/spreadsheets/d/1_jEwp9SI5VpDWS8bCBSV66OGoPCHgTejo_O9w_i8dSs/edit',
+
   STORAGE_KEYS: {
     API_URL: 'tracker_api_url_v1',
     DATA: 'tracker_data_v1',
     IMAGES: 'tracker_images_v1',
     THEME: 'tracker_theme_v1',
     CUSTOM_LOCATIONS: 'tracker_custom_locations_v1',
-    TOTAL_TARGETS: 'tracker_total_targets_v1'
-    
+    HIDDEN_LOCATIONS: 'tracker_hidden_locations_v1',
+    CUSTOM_RARITIES: 'tracker_custom_rarities_v1',
+    HIDDEN_RARITIES: 'tracker_hidden_rarities_v1',
+    TOTAL_TARGETS: 'tracker_total_targets_v1',
+    GAME_COVER: 'tracker_game_cover_v1'
   },
 
   PLANT_RARITIES: [
