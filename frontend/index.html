@@ -14,65 +14,184 @@
       <h1>Checklist Tracker</h1>
       <span id="syncStatus" class="badge">Lokal</span>
     </div>
+    <nav class="nav-pages">
+      <button class="nav-btn active" data-page="home">🏠 Beranda</button>
+      <button class="nav-btn" data-page="tracker">📋 Tracker</button>
+      <button class="nav-btn" data-page="about">👤 Kontak & Hasil</button>
+    </nav>
     <div class="actions">
-      <button id="btnQr" class="btn btn-secondary">📱 QR Sheets</button>
       <button id="btnTheme" class="btn btn-secondary">🌙 Dark Mode</button>
+      <button id="btnQr" class="btn btn-secondary">📱 QR Sheets</button>
       <button id="btnSync" class="btn btn-secondary">↻ Sinkronkan</button>
       <button id="btnSettings" class="btn btn-secondary">⚙ URL API</button>
-      <button id="btnAdd" class="btn btn-primary">+ Tambah Item</button>
     </div>
   </header>
 
   <main class="container">
-    <div class="tabs">
-      <button class="tab active" data-tab="plant">🌿 Plant <span id="countPlant">0</span></button>
-      <button class="tab" data-tab="fish">🐟 Fish <span id="countFish">0</span></button>
-    </div>
-
-    <section id="progressSection" class="progress-box">
-      <div class="progress-header">
-        <div>
-          <strong>Progress Done</strong>
-          <small id="progressFormulaText">0 / 0 × 100%</small>
+    <!-- ==================== MENU AWAL (HOME) ==================== -->
+    <section id="pageHome" class="page-view">
+      <div class="hero-card">
+        <div class="hero-media" id="gameCoverDropzone" title="Klik atau drag & drop gambar game untuk mengganti cover">
+          <input type="file" id="gameCoverInput" accept="image/*" hidden />
+          <img id="gameCoverImg" src="" alt="Cover Game" />
+          <span class="cover-edit-hint">📷 Klik / drag foto game</span>
         </div>
-        <span id="progressPercent" class="progress-percent">0.0%</span>
-      </div>
-      <div class="progress-bar-track">
-        <div id="progressBarFill" class="progress-bar-fill" style="width: 0%;"></div>
-      </div>
-      <div class="progress-target-row">
-        <label id="targetTotalLabel" for="targetTotalInput">Jumlah keseluruhan tanaman (target manual):</label>
-        <input type="number" id="targetTotalInput" min="0" step="1" placeholder="Isi target manual..." />
+        <div class="hero-content">
+          <span class="hero-badge">Roblox Collection Tracker</span>
+          <h2>Plant & Fish Checklist Tracker</h2>
+          <p class="hero-desc">
+            Catat progres koleksi tanaman dan ikanmu secara rapi, tersinkron langsung ke Google Sheets, lengkap dengan filter rarity, lokasi kustom, dan kalkulator persentase otomatis.
+          </p>
+
+          <div class="hero-reviews">
+            <div class="review-card">
+              <div class="stars">★★★★★</div>
+              <p>"Gameplay-nya santai tapi bikin nagih banget buat ngejar semua varian Celestial dan Rainbow!"</p>
+              <small>— Review Pemain</small>
+            </div>
+            <div class="review-card">
+              <div class="stars">★★★★★</div>
+              <p>"Update event musiman dan koleksi langkanya seru, wajib punya checklist biar nggak bingung mana yang belum."</p>
+              <small>— Review Komunitas</small>
+            </div>
+          </div>
+
+          <div class="hero-actions">
+            <button id="goPlantBtn" class="btn btn-primary">🌿 Buka List Plant</button>
+            <button id="goFishBtn" class="btn btn-primary">🐟 Buka List Fish</button>
+            <a href="https://www.roblox.com/share?code=7c2efb65a5d363479927c0929a1fa19d&type=ExperienceDetails&stamp=1798544917104" target="_blank" rel="noopener noreferrer" class="btn btn-roblox">🎮 Main di Roblox</a>
+            <a href="https://discord.gg/cs4xacAYf4" target="_blank" rel="noopener noreferrer" class="btn btn-discord">💬 Discord Community</a>
+          </div>
+        </div>
       </div>
     </section>
 
-    <section id="summaryCards" class="summary-grid"></section>
-
-    <section class="controls">
-      <input type="text" id="searchInput" placeholder="Cari nama item..." />
-      <select id="filterRarity">
-        <option value="">Semua Rarity</option>
-      </select>
-      <select id="filterLocation">
-        <option value="">Semua Lokasi</option>
-      </select>
-      <select id="sortBy">
-        <option value="name-asc">Sort: Nama (A–Z)</option>
-        <option value="name-desc">Sort: Nama (Z–A)</option>
-        <option value="location-asc">Sort: Lokasi (A–Z)</option>
-        <option value="location-desc">Sort: Lokasi (Z–A)</option>
-        <option value="rarity-asc">Sort: Rarity (A–Z)</option>
-        <option value="no-asc">Sort: No (1–200)</option>
-      </select>
-      <div class="view-toggle">
-        <button id="viewCard" class="btn-icon active" title="Tampilan Kartu">▦</button>
-        <button id="viewTable" class="btn-icon" title="Tampilan Tabel">☰</button>
+    <!-- ==================== MENU UTAMA (TRACKER) ==================== -->
+    <section id="pageTracker" class="page-view hidden">
+      <div class="tracker-top-bar">
+        <div class="tabs">
+          <button class="tab active" data-tab="plant">🌿 Plant <span id="countPlant">0</span></button>
+          <button class="tab" data-tab="fish">🐟 Fish <span id="countFish">0</span></button>
+        </div>
+        <div class="tracker-top-actions">
+          <button id="btnManageOptions" class="btn btn-secondary">⚙ Kelola Rarity & Lokasi</button>
+          <button id="btnAdd" class="btn btn-primary">+ Tambah Item</button>
+        </div>
       </div>
+
+      <section id="progressSection" class="progress-box">
+        <div class="progress-header">
+          <div>
+            <strong>Progress Done</strong>
+            <small id="progressFormulaText">0 / 0 × 100%</small>
+          </div>
+          <span id="progressPercent" class="progress-percent">0.0%</span>
+        </div>
+        <div class="progress-bar-track">
+          <div id="progressBarFill" class="progress-bar-fill" style="width: 0%;"></div>
+        </div>
+        <div class="progress-target-row">
+          <label id="targetTotalLabel" for="targetTotalInput">Jumlah keseluruhan tanaman (target manual):</label>
+          <input type="number" id="targetTotalInput" min="0" step="1" placeholder="Isi target manual..." />
+        </div>
+      </section>
+
+      <section id="summaryCards" class="summary-grid"></section>
+
+      <section class="controls">
+        <input type="text" id="searchInput" placeholder="Cari nama item..." />
+        <select id="filterRarity">
+          <option value="">Semua Rarity</option>
+        </select>
+        <select id="filterLocation">
+          <option value="">Semua Lokasi</option>
+        </select>
+        <select id="sortBy">
+          <option value="name-asc">Sort: Nama (A–Z)</option>
+          <option value="name-desc">Sort: Nama (Z–A)</option>
+          <option value="location-asc">Sort: Lokasi (A–Z)</option>
+          <option value="location-desc">Sort: Lokasi (Z–A)</option>
+          <option value="rarity-asc">Sort: Rarity (A–Z)</option>
+          <option value="no-asc">Sort: No (1–200)</option>
+        </select>
+        <div class="view-toggle">
+          <button id="viewCard" class="btn-icon active" title="Tampilan Kartu">▦</button>
+          <button id="viewTable" class="btn-icon" title="Tampilan Tabel">☰</button>
+        </div>
+      </section>
+
+      <section id="itemsContainer" class="cards-grid"></section>
     </section>
 
-    <section id="itemsContainer" class="cards-grid"></section>
+    <!-- ==================== MENU TERAKHIR (KONTAK & HASIL) ==================== -->
+    <section id="pageAbout" class="page-view hidden">
+      <div class="about-grid">
+        <div class="about-card">
+          <h2>Hasil Persentase Koleksi</h2>
+          <p class="hint">Dihitung dari rumus <code>(done / jumlah keseluruhan manual) × 100%</code>.</p>
+
+          <div class="result-progress-card">
+            <div class="result-row">
+              <strong>🌿 Plant Progress</strong>
+              <span id="aboutPlantPct" class="progress-percent">0.0%</span>
+            </div>
+            <div class="progress-bar-track">
+              <div id="aboutPlantBar" class="progress-bar-fill" style="width: 0%;"></div>
+            </div>
+            <small id="aboutPlantDetail">0 done dari target 0</small>
+          </div>
+
+          <div class="result-progress-card">
+            <div class="result-row">
+              <strong>🐟 Fish Progress</strong>
+              <span id="aboutFishPct" class="progress-percent">0.0%</span>
+            </div>
+            <div class="progress-bar-track">
+              <div id="aboutFishBar" class="progress-bar-fill" style="width: 0%;"></div>
+            </div>
+            <small id="aboutFishDetail">0 done dari target 0</small>
+          </div>
+        </div>
+
+        <div class="about-card">
+          <h2>Kontak & Social Media</h2>
+          <p class="hint">Hubungi saya atau cek repository proyek ini:</p>
+          <div class="social-links">
+            <a href="https://wa.me/6285150514020" target="_blank" rel="noopener noreferrer" class="social-btn social-wa">
+              <span class="social-icon">💬</span>
+              <div>
+                <strong>WhatsApp</strong>
+                <small>085150514020</small>
+              </div>
+            </a>
+            <a href="https://www.instagram.com/gu.ccccc/" target="_blank" rel="noopener noreferrer" class="social-btn social-ig">
+              <span class="social-icon">📸</span>
+              <div>
+                <strong>Instagram</strong>
+                <small>@gu.ccccc</small>
+              </div>
+            </a>
+            <a href="https://discord.com/users/1249964368762900602" target="_blank" rel="noopener noreferrer" class="social-btn social-dc">
+              <span class="social-icon">🎮</span>
+              <div>
+                <strong>Discord</strong>
+                <small>Profil Discord Saya</small>
+              </div>
+            </a>
+            <a href="https://github.com/riskygucie" target="_blank" rel="noopener noreferrer" class="social-btn social-gh">
+              <span class="social-icon">💻</span>
+              <div>
+                <strong>GitHub</strong>
+                <small>github.com/riskygucie</small>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
+  <!-- ==================== MODAL TAMBAH/EDIT ITEM ==================== -->
   <div id="itemModal" class="modal hidden">
     <div class="modal-card">
       <div class="modal-header">
@@ -88,13 +207,16 @@
         <div class="form-row">
           <div>
             <label>Rarity</label>
-            <select id="itemRarity"></select>
+            <div class="location-row">
+              <select id="itemRarity"></select>
+              <button type="button" id="btnQuickAddRarity" class="btn btn-secondary btn-sm" title="Tambah / Hapus Rarity">⚙</button>
+            </div>
           </div>
           <div>
             <label id="labelLocation">Locate</label>
             <div class="location-row">
               <select id="itemLocation"></select>
-              <button type="button" id="btnAddLocation" class="btn btn-secondary btn-sm">+ Lokasi</button>
+              <button type="button" id="btnAddLocation" class="btn btn-secondary btn-sm" title="Tambah Lokasi">+ Lokasi</button>
             </div>
           </div>
         </div>
@@ -128,6 +250,40 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL KELOLA RARITY & LOKASI ==================== -->
+  <div id="optionsModal" class="modal hidden">
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h2 id="optionsModalTitle">Kelola Rarity & Lokasi</h2>
+        <button id="closeOptions" class="btn-close">×</button>
+      </div>
+      <div class="options-grid">
+        <div class="options-panel">
+          <h3>Tambah Rarity Baru</h3>
+          <div class="inline-form">
+            <input type="text" id="newRarityName" placeholder="Nama rarity (misal: Mystic)" />
+          </div>
+          <div class="color-picker-row">
+            <label>Warna Teks <input type="color" id="newRarityColor" value="#19364C" /></label>
+            <label>Warna Bg <input type="color" id="newRarityBg" value="#DCEBF7" /></label>
+            <button type="button" id="btnSaveNewRarity" class="btn btn-primary btn-sm">+ Tambah</button>
+          </div>
+          <div id="rarityManageList" class="manage-list"></div>
+        </div>
+
+        <div class="options-panel">
+          <h3>Tambah Lokasi Baru</h3>
+          <div class="inline-form">
+            <input type="text" id="newLocationName" placeholder="Nama lokasi (misal: Volcano)" />
+            <button type="button" id="btnSaveNewLocation" class="btn btn-primary btn-sm">+ Tambah</button>
+          </div>
+          <div id="locationManageList" class="manage-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL SETTINGS API ==================== -->
   <div id="settingsModal" class="modal hidden">
     <div class="modal-card">
       <div class="modal-header">
@@ -148,7 +304,9 @@
       </div>
     </div>
   </div>
-<div id="qrModal" class="modal hidden">
+
+  <!-- ==================== MODAL QR CODE ==================== -->
+  <div id="qrModal" class="modal hidden">
     <div class="modal-card qr-card">
       <div class="modal-header">
         <h2>QR Code Spreadsheet</h2>
@@ -166,6 +324,7 @@
       </div>
     </div>
   </div>
+
   <div id="toast" class="toast hidden"></div>
 
   <script src="js/config.js"></script>
