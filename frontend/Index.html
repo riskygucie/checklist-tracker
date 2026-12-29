@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checklist Tracker — Plant & Fish</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lobster&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <h1>Checklist Tracker</h1>
+      <span id="syncStatus" class="badge">Lokal</span>
+    </div>
+    <div class="actions">
+      <button id="btnQr" class="btn btn-secondary">📱 QR Sheets</button>
+      <button id="btnTheme" class="btn btn-secondary">🌙 Dark Mode</button>
+      <button id="btnSync" class="btn btn-secondary">↻ Sinkronkan</button>
+      <button id="btnSettings" class="btn btn-secondary">⚙ URL API</button>
+      <button id="btnAdd" class="btn btn-primary">+ Tambah Item</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="tabs">
+      <button class="tab active" data-tab="plant">🌿 Plant <span id="countPlant">0</span></button>
+      <button class="tab" data-tab="fish">🐟 Fish <span id="countFish">0</span></button>
+    </div>
+
+    <section id="progressSection" class="progress-box">
+      <div class="progress-header">
+        <div>
+          <strong>Progress Done</strong>
+          <small id="progressFormulaText">0 / 0 × 100%</small>
+        </div>
+        <span id="progressPercent" class="progress-percent">0.0%</span>
+      </div>
+      <div class="progress-bar-track">
+        <div id="progressBarFill" class="progress-bar-fill" style="width: 0%;"></div>
+      </div>
+      <div class="progress-target-row">
+        <label id="targetTotalLabel" for="targetTotalInput">Jumlah keseluruhan tanaman (target manual):</label>
+        <input type="number" id="targetTotalInput" min="0" step="1" placeholder="Isi target manual..." />
+      </div>
+    </section>
+
+    <section id="summaryCards" class="summary-grid"></section>
+
+    <section class="controls">
+      <input type="text" id="searchInput" placeholder="Cari nama item..." />
+      <select id="filterRarity">
+        <option value="">Semua Rarity</option>
+      </select>
+      <select id="filterLocation">
+        <option value="">Semua Lokasi</option>
+      </select>
+      <select id="sortBy">
+        <option value="name-asc">Sort: Nama (A–Z)</option>
+        <option value="name-desc">Sort: Nama (Z–A)</option>
+        <option value="location-asc">Sort: Lokasi (A–Z)</option>
+        <option value="location-desc">Sort: Lokasi (Z–A)</option>
+        <option value="rarity-asc">Sort: Rarity (A–Z)</option>
+        <option value="no-asc">Sort: No (1–200)</option>
+      </select>
+      <div class="view-toggle">
+        <button id="viewCard" class="btn-icon active" title="Tampilan Kartu">▦</button>
+        <button id="viewTable" class="btn-icon" title="Tampilan Tabel">☰</button>
+      </div>
+    </section>
+
+    <section id="itemsContainer" class="cards-grid"></section>
+  </main>
+
+  <div id="itemModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modalTitle">Tambah Item</h2>
+        <button id="closeModal" class="btn-close">×</button>
+      </div>
+      <form id="itemForm">
+        <input type="hidden" id="editOriginalName" />
+
+        <label>Nama Item *</label>
+        <input type="text" id="itemName" required placeholder="Contoh: Jingle Bell Bush" />
+
+        <div class="form-row">
+          <div>
+            <label>Rarity</label>
+            <select id="itemRarity"></select>
+          </div>
+          <div>
+            <label id="labelLocation">Locate</label>
+            <div class="location-row">
+              <select id="itemLocation"></select>
+              <button type="button" id="btnAddLocation" class="btn btn-secondary btn-sm">+ Lokasi</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="fishSizeGroup" class="hidden">
+          <label>Size</label>
+          <input type="text" id="itemSize" placeholder="Contoh: Medium / 2.4 kg" />
+        </div>
+
+        <label>Gambar Item (Drag & Drop / Pilih File)</label>
+        <div id="imageDropzone" class="dropzone">
+          <input type="file" id="itemImageFile" accept="image/*" hidden />
+          <div id="dropzonePlaceholder" class="dropzone-placeholder">
+            <span>📷 Tarik & lepas gambar ke sini, atau <b>klik untuk pilih file</b></span>
+            <small>PNG, JPG, WebP (otomatis diperkecil agar ringan)</small>
+          </div>
+          <div id="dropzonePreview" class="dropzone-preview hidden">
+            <img id="previewImg" src="" alt="Preview" />
+            <button type="button" id="btnRemoveImage" class="btn-remove-img" title="Hapus gambar">×</button>
+          </div>
+        </div>
+
+        <label>Checklist</label>
+        <div id="checkboxGroup" class="checkbox-row"></div>
+
+        <div class="modal-footer">
+          <button type="button" id="btnCancel" class="btn btn-secondary">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="settingsModal" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Pengaturan Sinkronisasi Sheets</h2>
+        <button id="closeSettings" class="btn-close">×</button>
+      </div>
+      <div class="settings-body">
+        <label>URL Google Apps Script Web App</label>
+        <input type="url" id="apiUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+        <p class="hint">
+          Paste URL hasil <b>Deploy → Web App</b> dari file <code>backend/Code.gs</code>.
+          Jika dikosongkan, data tetap tersimpan otomatis di browser (localStorage).
+        </p>
+        <div class="modal-footer">
+          <button type="button" id="btnClearApi" class="btn btn-secondary">Reset URL</button>
+          <button type="button" id="btnSaveApi" class="btn btn-primary">Simpan & Sinkronkan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+<div id="qrModal" class="modal hidden">
+    <div class="modal-card qr-card">
+      <div class="modal-header">
+        <h2>QR Code Spreadsheet</h2>
+        <button id="closeQr" class="btn-close">×</button>
+      </div>
+      <div class="qr-body">
+        <div id="qrBox" class="qr-box">
+          <img id="qrImage" src="" alt="QR Code Google Sheets" />
+        </div>
+        <p id="qrUrlText" class="qr-url"></p>
+        <div class="modal-footer qr-footer">
+          <button type="button" id="btnCopySheetUrl" class="btn btn-secondary">Salin Link</button>
+          <a id="btnDownloadQr" class="btn btn-primary" download="checklist-tracker-qr.png">Download PNG</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
