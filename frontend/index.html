@@ -15,15 +15,15 @@
       <span id="syncStatus" class="badge">Lokal</span>
     </div>
     <nav class="nav-pages">
-      <button class="nav-btn active" data-page="home">🏠 Beranda</button>
-      <button class="nav-btn" data-page="tracker">📋 Tracker</button>
-      <button class="nav-btn" data-page="about">👤 Kontak & Hasil</button>
+      <button type="button" class="nav-btn active" data-page="home">🏠 Beranda</button>
+      <button type="button" class="nav-btn" data-page="tracker">📋 Tracker</button>
+      <button type="button" class="nav-btn" data-page="about">👤 Kontak & Hasil</button>
     </nav>
     <div class="actions">
-      <button id="btnTheme" class="btn btn-secondary">🌙 Dark Mode</button>
-      <button id="btnQr" class="btn btn-secondary">📱 QR Sheets</button>
-      <button id="btnSync" class="btn btn-secondary">↻ Sinkronkan</button>
-      <button id="btnSettings" class="btn btn-secondary">⚙ URL API</button>
+      <button type="button" id="btnTheme" class="btn btn-secondary">🌙 Dark Mode</button>
+      <button type="button" id="btnQr" class="btn btn-secondary">📱 QR Sheets</button>
+      <button type="button" id="btnSync" class="btn btn-secondary">↻ Sinkronkan</button>
+      <button type="button" id="btnSettings" class="btn btn-secondary">⚙ URL API</button>
     </div>
   </header>
 
@@ -33,7 +33,7 @@
       <div class="hero-card">
         <div class="hero-media" id="gameCoverDropzone" title="Klik atau drag & drop gambar game untuk mengganti cover">
           <input type="file" id="gameCoverInput" accept="image/*" hidden />
-          <img id="gameCoverImg" src="./assets/logo.png" alt="Pixel Garden Logo" />
+          <img id="gameCoverImg" src="assets/logo.png" alt="Pixel Garden Logo" />
           <span class="cover-edit-hint">📷 Klik / drag foto game</span>
         </div>
         <div class="hero-content">
@@ -43,24 +43,9 @@
             Catat progres koleksi tanaman dan ikanmu di <b>Pixel Garden</b> secara rapi, tersinkron langsung ke Google Sheets, lengkap dengan filter rarity, lokasi kustom, dan kalkulator persentase otomatis.
           </p>
 
-          <div class="hero-reviews">
-            <div class="review-card">
-              <img class="review-thumb" src="./assets/review.jpg" alt="Look What I Grew - Pixel Garden" />
-              <div class="stars">★★★★★</div>
-              <p>"Look What I Grew! Panen stroberi raksasa dan koleksi tanamannya bikin nagih banget."</p>
-              <small>— Review Pemain</small>
-            </div>
-            <div class="review-card">
-              <img class="review-thumb" src="./assets/review%20(2).jpg" alt="It Turned Gold - Pixel Garden" />
-              <div class="stars">★★★★★</div>
-              <p>"It Turned Gold! Momen mutasi emasnya seru, wajib punya checklist biar nggak kelewat."</p>
-              <small>— Review Komunitas</small>
-            </div>
-          </div>
-
           <div class="hero-actions">
-            <button id="goPlantBtn" class="btn btn-primary">🌿 Buka List Plant</button>
-            <button id="goFishBtn" class="btn btn-primary">🐟 Buka List Fish</button>
+            <button type="button" id="goPlantBtn" class="btn btn-primary">🌿 Buka List Plant</button>
+            <button type="button" id="goFishBtn" class="btn btn-primary">🐟 Buka List Fish</button>
             <a href="https://www.roblox.com/share?code=7c2efb65a5d363479927c0929a1fa19d&type=ExperienceDetails&stamp=1798544917104" target="_blank" rel="noopener noreferrer" class="btn btn-roblox">🎮 Main di Roblox</a>
             <a href="https://discord.gg/cs4xacAYf4" target="_blank" rel="noopener noreferrer" class="btn btn-discord">💬 Discord Community</a>
           </div>
@@ -72,12 +57,12 @@
     <section id="pageTracker" class="page-view hidden">
       <div class="tracker-top-bar">
         <div class="tabs">
-          <button class="tab active" data-tab="plant">🌿 Plant <span id="countPlant">0</span></button>
-          <button class="tab" data-tab="fish">🐟 Fish <span id="countFish">0</span></button>
+          <button type="button" class="tab active" data-tab="plant">🌿 Plant <span id="countPlant">0</span></button>
+          <button type="button" class="tab" data-tab="fish">🐟 Fish <span id="countFish">0</span></button>
         </div>
         <div class="tracker-top-actions">
-          <button id="btnManageOptions" class="btn btn-secondary">⚙ Kelola Rarity & Lokasi</button>
-          <button id="btnAdd" class="btn btn-primary">+ Tambah Item</button>
+          <button type="button" id="btnManageOptions" class="btn btn-secondary">⚙ Kelola Rarity & Lokasi</button>
+          <button type="button" id="btnAdd" class="btn btn-primary">+ Tambah Item</button>
         </div>
       </div>
 
@@ -117,8 +102,8 @@
           <option value="no-asc">Sort: No (1–200)</option>
         </select>
         <div class="view-toggle">
-          <button id="viewCard" class="btn-icon active" title="Tampilan Kartu">▦</button>
-          <button id="viewTable" class="btn-icon" title="Tampilan Tabel">☰</button>
+          <button type="button" id="viewCard" class="btn-icon active" title="Tampilan Kartu">▦</button>
+          <button type="button" id="viewTable" class="btn-icon" title="Tampilan Tabel">☰</button>
         </div>
       </section>
 
@@ -198,7 +183,7 @@
     <div class="modal-card">
       <div class="modal-header">
         <h2 id="modalTitle">Tambah Item</h2>
-        <button id="closeModal" class="btn-close">×</button>
+        <button type="button" id="closeModal" class="btn-close">×</button>
       </div>
       <form id="itemForm">
         <input type="hidden" id="editOriginalName" />
@@ -257,7 +242,7 @@
     <div class="modal-card modal-wide">
       <div class="modal-header">
         <h2 id="optionsModalTitle">Kelola Rarity & Lokasi</h2>
-        <button id="closeOptions" class="btn-close">×</button>
+        <button type="button" id="closeOptions" class="btn-close">×</button>
       </div>
       <div class="options-grid">
         <div class="options-panel">
@@ -290,7 +275,7 @@
     <div class="modal-card">
       <div class="modal-header">
         <h2>Pengaturan Sinkronisasi Sheets</h2>
-        <button id="closeSettings" class="btn-close">×</button>
+        <button type="button" id="closeSettings" class="btn-close">×</button>
       </div>
       <div class="settings-body">
         <label>URL Google Apps Script Web App</label>
@@ -312,7 +297,7 @@
     <div class="modal-card qr-card">
       <div class="modal-header">
         <h2>QR Code Spreadsheet</h2>
-        <button id="closeQr" class="btn-close">×</button>
+        <button type="button" id="closeQr" class="btn-close">×</button>
       </div>
       <div class="qr-body">
         <div id="qrBox" class="qr-box">
