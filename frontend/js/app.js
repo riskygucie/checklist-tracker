@@ -1,4 +1,5 @@
 let state = {
+  page: 'home',
   tab: 'plant',
   view: 'card',
   sort: 'name-asc',
@@ -6,7 +7,11 @@ let state = {
   data: TrackerAPI.loadLocal(),
   images: JSON.parse(localStorage.getItem(APP_CONFIG.STORAGE_KEYS.IMAGES) || '{}'),
   customLocations: JSON.parse(localStorage.getItem(APP_CONFIG.STORAGE_KEYS.CUSTOM_LOCATIONS) || '{"plant":[],"fish":[]}'),
-  totalTargets: JSON.parse(localStorage.getItem(APP_CONFIG.STORAGE_KEYS.TOTAL_TARGETS) || '{"plant":"","fish":""}')
+  hiddenLocations: JSON.parse(localStorage.getItem(APP_CONFIG.STORAGE_KEYS.HIDDEN_LOCATIONS) || '{"plant":[],"fish":[]}'),
+  customRarities: JSON.parse(localStorage.getItem(APP_CONFIG.STORAGE_KEYS.CUSTOM_RARITIES) || '{"plant":[],"fish":[]}'),
+  hiddenRarities: JSON.parse(localStorage.getItem(APP_CONFIG.STORAGE_KEYS.HIDDEN_RARITIES) || '{"plant":[],"fish":[]}'),
+  totalTargets: JSON.parse(localStorage.getItem(APP_CONFIG.STORAGE_KEYS.TOTAL_TARGETS) || '{"plant":"","fish":""}'),
+  gameCover: localStorage.getItem(APP_CONFIG.STORAGE_KEYS.GAME_COVER) || ''
 };
 
 let pendingImageData = null;
@@ -15,10 +20,58 @@ const el = id => document.getElementById(id);
 
 function showToast(msg) {
   const t = el('toast');
+  if (!t) return;
   t.textContent = msg;
   t.classList.remove('hidden');
   clearTimeout(window.__toastTimer);
   window.__toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
+}
+
+function makeDefaultGameCover() {
+  return 'assets/logo.png';
+}
+
+function renderGameCover() {
+  const img = el('gameCoverImg');
+  if (img) img.src = state.gameCover || makeDefaultGameCover();
+}
+
+function handleGameCoverFile(file) {
+  if (!file || !file.type.startsWith('image/')) {
+    showToast('File harus berupa gambar!');
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = ev => {
+    const img = new Image();
+    img.onload = () => {
+      const max = 900;
+      let { width, height } = img;
+      if (width > max || height > max) {
+        if (width > height) { height = Math.round(height * max / width); width = max; }
+        else { width = Math.round(width * max / height); height = max; }
+      }
+      const canvas = document.createElement('canvas');
+      canvas.width = width;
+      canvas.height = height;
+      canvas.getContext('2d').drawImage(img, 0, 0, width, height);
+      state.gameCover = canvas.toDataURL('image/webp', 0.85);
+      localStorage.setItem(APP_CONFIG.STORAGE_KEYS.GAME_COVER, state.gameCover);
+      renderGameCover();
+      showToast('Foto game diperbarui!');
+    };
+    img.src = ev.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function switchPage(page) {
+  state.page = page;
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === page));
+  el('pageHome')?.classList.toggle('hidden', page !== 'home');
+  el('pageTracker')?.classList.toggle('hidden', page !== 'tracker');
+  el('pageAbout')?.classList.toggle('hidden', page !== 'about');
+  if (page === 'about') renderAboutProgress();
 }
 
 function applyTheme() {
@@ -30,28 +83,143 @@ function applyTheme() {
   localStorage.setItem(APP_CONFIG.STORAGE_KEYS.THEME, state.theme);
 }
 
+/* ==================== RARITY & LOKASI DINAMIS ==================== */
+function getRaritiesForTab(tab = state.tab) {
+  const base = tab === 'fish' ? APP_CONFIG.FISH_RARITIES : APP_CONFIG.PLANT_RARITIES;
+  const hidden = (state.hiddenRarities[tab] || []).map(x => x.toLowerCase());
+  const custom = state.customRarities[tab] || [];
+
+  const map = new Map();
+  base.forEach(r => {
+    if (!hidden.includes(r.name.toLowerCase())) map.set(r.name.toLowerCase(), r);
+  });
+  custom.forEach(r => {
+    if (!hidden.includes(r.name.toLowerCase())) map.set(r.name.toLowerCase(), r);
+  });
+  return Array.from(map.values());
+}
+
+function addCustomRarity(name, color, bg) {
+  const clean = String(name || '').trim();
+  if (!clean) return '';
+  const tab = state.tab;
+  const key = clean.toLowerCase();
+
+  state.hiddenRarities[tab] = (state.hiddenRarities[tab] || []).filter(x => x.toLowerCase() !== key);
+  const existingIdx = (state.customRarities[tab] || []).findIndex(x => x.name.toLowerCase() === key);
+  const obj = { name: clean, color: color || '#19364C', bg: bg || '#DCEBF7' };
+  if (existingIdx !== -1) state.customRarities[tab][existingIdx] = obj;
+  else state.customRarities[tab] = [...(state.customRarities[tab] || []), obj];
+
+  localStorage.setItem(APP_CONFIG.STORAGE_KEYS.CUSTOM_RARITIES, JSON.stringify(state.customRarities));
+  localStorage.setItem(APP_CONFIG.STORAGE_KEYS.HIDDEN_RARITIES, JSON.stringify(state.hiddenRarities));
+  return clean;
+}
+
+function removeRarity(name) {
+  const tab = state.tab;
+  const key = String(name || '').toLowerCase();
+  state.customRarities[tab] = (state.customRarities[tab] || []).filter(x => x.name.toLowerCase() !== key);
+  if (!(state.hiddenRarities[tab] || []).some(x => x.toLowerCase() === key)) {
+    state.hiddenRarities[tab] = [...(state.hiddenRarities[tab] || []), name];
+  }
+  localStorage.setItem(APP_CONFIG.STORAGE_KEYS.CUSTOM_RARITIES, JSON.stringify(state.customRarities));
+  localStorage.setItem(APP_CONFIG.STORAGE_KEYS.HIDDEN_RARITIES, JSON.stringify(state.hiddenRarities));
+}
+
 function getLocationsForTab(tab = state.tab) {
   const base = tab === 'fish' ? APP_CONFIG.FISH_LOCATIONS : APP_CONFIG.PLANT_LOCATIONS;
+  const hidden = (state.hiddenLocations[tab] || []).map(x => x.toLowerCase());
   const extra = state.customLocations[tab] || [];
-  const merged = [...new Set([...base, ...extra, ...state.data[tab].map(x => (tab === 'fish' ? x.location : x.locate)).filter(Boolean)])];
+  const merged = [...new Set([...base, ...extra])].filter(x => !hidden.includes(x.toLowerCase()));
   return merged.sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
 }
 
 function addCustomLocation(name) {
   const clean = String(name || '').trim();
   if (!clean) return '';
-  const all = getLocationsForTab(state.tab);
-  const existing = all.find(x => x.toLowerCase() === clean.toLowerCase());
-  if (existing) return existing;
+  const tab = state.tab;
+  const key = clean.toLowerCase();
 
-  state.customLocations[state.tab] = [...(state.customLocations[state.tab] || []), clean];
+  state.hiddenLocations[tab] = (state.hiddenLocations[tab] || []).filter(x => x.toLowerCase() !== key);
+  if (!(state.customLocations[tab] || []).some(x => x.toLowerCase() === key)) {
+    state.customLocations[tab] = [...(state.customLocations[tab] || []), clean];
+  }
+
   localStorage.setItem(APP_CONFIG.STORAGE_KEYS.CUSTOM_LOCATIONS, JSON.stringify(state.customLocations));
+  localStorage.setItem(APP_CONFIG.STORAGE_KEYS.HIDDEN_LOCATIONS, JSON.stringify(state.hiddenLocations));
   return clean;
 }
 
+function removeLocation(name) {
+  const tab = state.tab;
+  const key = String(name || '').toLowerCase();
+  state.customLocations[tab] = (state.customLocations[tab] || []).filter(x => x.toLowerCase() !== key);
+  if (!(state.hiddenLocations[tab] || []).some(x => x.toLowerCase() === key)) {
+    state.hiddenLocations[tab] = [...(state.hiddenLocations[tab] || []), name];
+  }
+  localStorage.setItem(APP_CONFIG.STORAGE_KEYS.CUSTOM_LOCATIONS, JSON.stringify(state.customLocations));
+  localStorage.setItem(APP_CONFIG.STORAGE_KEYS.HIDDEN_LOCATIONS, JSON.stringify(state.hiddenLocations));
+}
+
+function renderOptionsModal() {
+  el('optionsModalTitle').textContent = `Kelola Rarity & Lokasi (${state.tab === 'plant' ? 'Plant' : 'Fish'})`;
+
+  const rarities = getRaritiesForTab(state.tab);
+  el('rarityManageList').innerHTML = rarities.map(r => `
+    <div class="manage-item">
+      <span class="rarity-pill" style="color:${r.color};background:${r.bg}">${r.name}</span>
+      <button type="button" class="btn-del-chip" onclick="handleDeleteRarity('${encodeURIComponent(r.name)}')">Hapus</button>
+    </div>`).join('') || '<small class="hint">Belum ada pilihan rarity.</small>';
+
+  const locs = getLocationsForTab(state.tab);
+  el('locationManageList').innerHTML = locs.map(l => `
+    <div class="manage-item">
+      <span>${l}</span>
+      <button type="button" class="btn-del-chip" onclick="handleDeleteLocation('${encodeURIComponent(l)}')">Hapus</button>
+    </div>`).join('') || '<small class="hint">Belum ada pilihan lokasi.</small>';
+}
+
+window.handleDeleteRarity = encName => {
+  const name = decodeURIComponent(encName);
+  removeRarity(name);
+  refreshOptionDropdowns();
+  renderOptionsModal();
+  render();
+  showToast(`Rarity "${name}" dihapus dari pilihan`);
+};
+
+window.handleDeleteLocation = encName => {
+  const name = decodeURIComponent(encName);
+  removeLocation(name);
+  refreshOptionDropdowns();
+  renderOptionsModal();
+  render();
+  showToast(`Lokasi "${name}" dihapus dari pilihan`);
+};
+
+function refreshOptionDropdowns() {
+  populateFilters();
+  const rarities = getRaritiesForTab(state.tab);
+  const locs = getLocationsForTab(state.tab);
+  if (el('itemRarity')) {
+    const prev = el('itemRarity').value;
+    el('itemRarity').innerHTML = '<option value="">(kosong)</option>' + rarities.map(r => `<option value="${r.name}">${r.name}</option>`).join('');
+    if (rarities.some(r => r.name === prev)) el('itemRarity').value = prev;
+  }
+  if (el('itemLocation')) {
+    const prev = el('itemLocation').value;
+    el('itemLocation').innerHTML = '<option value="">(kosong)</option>' + locs.map(l => `<option value="${l}">${l}</option>`).join('');
+    if (locs.includes(prev)) el('itemLocation').value = prev;
+  }
+}
+
 function getRarityStyle(name, type) {
-  const list = type === 'fish' ? APP_CONFIG.FISH_RARITIES : APP_CONFIG.PLANT_RARITIES;
-  return list.find(r => r.name.toLowerCase() === String(name || '').toLowerCase()) || { color: '#4A4A48', bg: '#ECECEB' };
+  const list = getRaritiesForTab(type);
+  const base = type === 'fish' ? APP_CONFIG.FISH_RARITIES : APP_CONFIG.PLANT_RARITIES;
+  return list.find(r => r.name.toLowerCase() === String(name || '').toLowerCase())
+    || base.find(r => r.name.toLowerCase() === String(name || '').toLowerCase())
+    || { color: '#4A4A48', bg: '#ECECEB' };
 }
 
 function makePlaceholderSvg(item, type) {
@@ -109,7 +277,7 @@ function handleImageFile(file) {
 }
 
 function populateFilters() {
-  const rarities = state.tab === 'fish' ? APP_CONFIG.FISH_RARITIES : APP_CONFIG.PLANT_RARITIES;
+  const rarities = getRaritiesForTab(state.tab);
   const locs = getLocationsForTab(state.tab);
   const prevR = el('filterRarity').value;
   const prevL = el('filterLocation').value;
@@ -121,28 +289,54 @@ function populateFilters() {
   if (locs.includes(prevL)) el('filterLocation').value = prevL;
 }
 
-function renderProgress() {
-  const list = state.data[state.tab];
-  const isPlant = state.tab === 'plant';
-  const doneCount = isPlant
+function calcProgress(tab) {
+  const list = state.data[tab] || [];
+  const doneCount = tab === 'plant'
     ? list.filter(x => x.done).length
     : list.filter(x => x.gold || x.albino || x.rainbow).length;
-
-  const rawTarget = Number(state.totalTargets[state.tab]);
+  const rawTarget = Number(state.totalTargets[tab]);
   const hasTarget = Number.isFinite(rawTarget) && rawTarget > 0;
   const pct = hasTarget ? (doneCount / rawTarget) * 100 : 0;
-  const pctText = hasTarget ? `${pct.toFixed(1)}%` : '0.0%';
-  const barWidth = hasTarget ? Math.max(0, Math.min(100, pct)) : 0;
+  return {
+    doneCount,
+    rawTarget: hasTarget ? rawTarget : 0,
+    hasTarget,
+    pct,
+    pctText: hasTarget ? `${pct.toFixed(1)}%` : '0.0%',
+    barWidth: hasTarget ? Math.max(0, Math.min(100, pct)) : 0
+  };
+}
+
+function renderProgress() {
+  const isPlant = state.tab === 'plant';
+  const p = calcProgress(state.tab);
 
   el('targetTotalLabel').textContent = isPlant
     ? 'Jumlah keseluruhan tanaman (target manual):'
     : 'Jumlah keseluruhan ikan (target manual):';
   el('targetTotalInput').value = state.totalTargets[state.tab] ?? '';
-  el('progressFormulaText').textContent = hasTarget
-    ? `(${doneCount} done / ${rawTarget}) × 100%`
-    : `Isi jumlah keseluruhan ${isPlant ? 'tanaman' : 'ikan'} (done saat ini: ${doneCount})`;
-  el('progressPercent').textContent = pctText;
-  el('progressBarFill').style.width = `${barWidth}%`;
+  el('progressFormulaText').textContent = p.hasTarget
+    ? `(${p.doneCount} done / ${p.rawTarget}) × 100%`
+    : `Isi jumlah keseluruhan ${isPlant ? 'tanaman' : 'ikan'} (done saat ini: ${p.doneCount})`;
+  el('progressPercent').textContent = p.pctText;
+  el('progressBarFill').style.width = `${p.barWidth}%`;
+}
+
+function renderAboutProgress() {
+  const plant = calcProgress('plant');
+  const fish = calcProgress('fish');
+
+  el('aboutPlantPct').textContent = plant.pctText;
+  el('aboutPlantBar').style.width = `${plant.barWidth}%`;
+  el('aboutPlantDetail').textContent = plant.hasTarget
+    ? `${plant.doneCount} done dari target ${plant.rawTarget}`
+    : `${plant.doneCount} done (target belum diisi)`;
+
+  el('aboutFishPct').textContent = fish.pctText;
+  el('aboutFishBar').style.width = `${fish.barWidth}%`;
+  el('aboutFishDetail').textContent = fish.hasTarget
+    ? `${fish.doneCount} done dari target ${fish.rawTarget}`
+    : `${fish.doneCount} done (target belum diisi)`;
 }
 
 function renderSummary() {
@@ -205,6 +399,7 @@ function render() {
   el('countPlant').textContent = state.data.plant.length;
   el('countFish').textContent = state.data.fish.length;
   renderProgress();
+  renderAboutProgress();
   renderSummary();
 
   const items = getFilteredAndSortedItems();
@@ -237,8 +432,8 @@ function render() {
                 </label>`).join('')}
             </div>
             <div class="card-actions">
-              <button onclick="openEdit('${encodeURIComponent(item.name)}')">Edit</button>
-              <button onclick="deleteItem('${encodeURIComponent(item.name)}')">Hapus</button>
+              <button type="button" onclick="openEdit('${encodeURIComponent(item.name)}')">Edit</button>
+              <button type="button" onclick="deleteItem('${encodeURIComponent(item.name)}')">Hapus</button>
             </div>
           </div>
         </article>`;
@@ -268,7 +463,7 @@ function render() {
                 ${isPlant
                   ? ['gigantic', 'celestial', 'done', 'colossal'].map(k => `<td><input type="checkbox" ${item[k] ? 'checked' : ''} onchange="toggleCheck('${encodeURIComponent(item.name)}','${k}',this.checked)"></td>`).join('')
                   : `<td>${item.size || '-'}</td>` + ['gold', 'albino', 'rainbow'].map(k => `<td><input type="checkbox" ${item[k] ? 'checked' : ''} onchange="toggleCheck('${encodeURIComponent(item.name)}','${k}',this.checked)"></td>`).join('')}
-                <td><button onclick="openEdit('${encodeURIComponent(item.name)}')">Edit</button></td>
+                <td><button type="button" onclick="openEdit('${encodeURIComponent(item.name)}')">Edit</button></td>
               </tr>`;
           }).join('')}
         </tbody>
@@ -305,7 +500,7 @@ function openModal(item = null) {
   const existingImg = item ? (state.images[`${state.tab}:${item.name}`] || '') : '';
   setPreviewImage(existingImg);
 
-  const rarities = isPlant ? APP_CONFIG.PLANT_RARITIES : APP_CONFIG.FISH_RARITIES;
+  const rarities = getRaritiesForTab(state.tab);
   const locs = getLocationsForTab(state.tab);
   el('itemRarity').innerHTML = '<option value="">(kosong)</option>' + rarities.map(r => `<option value="${r.name}">${r.name}</option>`).join('');
   el('itemLocation').innerHTML = '<option value="">(kosong)</option>' + locs.map(l => `<option value="${l}">${l}</option>`).join('');
@@ -335,7 +530,7 @@ window.deleteItem = async encName => {
   showToast(`${name} dihapus`);
 };
 
-el('itemForm').addEventListener('submit', async e => {
+el('itemForm')?.addEventListener('submit', async e => {
   e.preventDefault();
   const isPlant = state.tab === 'plant';
   const orig = el('editOriginalName').value.trim();
@@ -427,25 +622,83 @@ function openQrModal() {
   el('qrModal').classList.remove('hidden');
 }
 
+function switchTab(tabName) {
+  state.tab = tabName;
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+  populateFilters();
+  render();
+}
+
+/* ==================== EVENT LISTENERS ==================== */
+document.querySelectorAll('.nav-btn').forEach(btn => {
+  btn.addEventListener('click', () => switchPage(btn.dataset.page));
+});
+el('goPlantBtn')?.addEventListener('click', () => { switchTab('plant'); switchPage('tracker'); });
+el('goFishBtn')?.addEventListener('click', () => { switchTab('fish'); switchPage('tracker'); });
+
+const coverDz = el('gameCoverDropzone');
+const coverInput = el('gameCoverInput');
+coverDz?.addEventListener('click', () => coverInput?.click());
+coverInput?.addEventListener('change', e => handleGameCoverFile(e.target.files[0]));
+['dragenter', 'dragover'].forEach(evt => coverDz?.addEventListener(evt, e => e.preventDefault()));
+coverDz?.addEventListener('drop', e => { e.preventDefault(); handleGameCoverFile(e.dataTransfer.files[0]); });
+
+el('gameCoverImg')?.addEventListener('error', () => {
+  if (!state.gameCover) {
+    el('gameCoverImg').src = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="360"><rect width="600" height="360" fill="#0c4a6e"/><text x="300" y="190" text-anchor="middle" font-family="Inter,sans-serif" font-size="32" fill="#e0f2fe">PIXEL GARDEN</text></svg>'
+    );
+  }
+});
+
 el('btnTheme')?.addEventListener('click', () => {
   state.theme = state.theme === 'dark' ? 'light' : 'dark';
   applyTheme();
   render();
 });
 
-el('targetTotalInput').addEventListener('input', e => {
+el('targetTotalInput')?.addEventListener('input', e => {
   state.totalTargets[state.tab] = e.target.value;
   localStorage.setItem(APP_CONFIG.STORAGE_KEYS.TOTAL_TARGETS, JSON.stringify(state.totalTargets));
   renderProgress();
+  renderAboutProgress();
 });
 
-el('btnAddLocation').addEventListener('click', () => {
+el('btnManageOptions')?.addEventListener('click', () => {
+  renderOptionsModal();
+  el('optionsModal').classList.remove('hidden');
+});
+el('btnQuickAddRarity')?.addEventListener('click', () => {
+  renderOptionsModal();
+  el('optionsModal').classList.remove('hidden');
+});
+el('closeOptions')?.addEventListener('click', () => el('optionsModal').classList.add('hidden'));
+
+el('btnSaveNewRarity')?.addEventListener('click', () => {
+  const added = addCustomRarity(el('newRarityName').value, el('newRarityColor').value, el('newRarityBg').value);
+  if (!added) return;
+  el('newRarityName').value = '';
+  refreshOptionDropdowns();
+  renderOptionsModal();
+  render();
+  showToast(`Rarity "${added}" ditambahkan!`);
+});
+
+el('btnSaveNewLocation')?.addEventListener('click', () => {
+  const added = addCustomLocation(el('newLocationName').value);
+  if (!added) return;
+  el('newLocationName').value = '';
+  refreshOptionDropdowns();
+  renderOptionsModal();
+  render();
+  showToast(`Lokasi "${added}" ditambahkan & otomatis masuk sort!`);
+});
+
+el('btnAddLocation')?.addEventListener('click', () => {
   const input = prompt(`Tambah lokasi baru untuk ${state.tab === 'plant' ? 'Plant' : 'Fish'}:`);
   const added = addCustomLocation(input);
   if (!added) return;
-  populateFilters();
-  const locs = getLocationsForTab(state.tab);
-  el('itemLocation').innerHTML = '<option value="">(kosong)</option>' + locs.map(l => `<option value="${l}">${l}</option>`).join('');
+  refreshOptionDropdowns();
   el('itemLocation').value = added;
   render();
   showToast(`Lokasi "${added}" ditambahkan & otomatis masuk sort`);
@@ -464,59 +717,55 @@ el('btnCopySheetUrl')?.addEventListener('click', async () => {
 });
 
 document.querySelectorAll('.tab').forEach(btn => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    state.tab = btn.dataset.tab;
-    populateFilters();
-    render();
-  });
+  btn.addEventListener('click', () => switchTab(btn.dataset.tab));
 });
 
-el('searchInput').addEventListener('input', render);
-el('filterRarity').addEventListener('change', render);
-el('filterLocation').addEventListener('change', render);
-el('sortBy').addEventListener('change', e => { state.sort = e.target.value; render(); });
-el('viewCard').addEventListener('click', () => { state.view = 'card'; el('viewCard').classList.add('active'); el('viewTable').classList.remove('active'); render(); });
-el('viewTable').addEventListener('click', () => { state.view = 'table'; el('viewTable').classList.add('active'); el('viewCard').classList.remove('active'); render(); });
-el('btnAdd').addEventListener('click', () => openModal());
-el('closeModal').addEventListener('click', () => el('itemModal').classList.add('hidden'));
-el('btnCancel').addEventListener('click', () => el('itemModal').classList.add('hidden'));
-el('btnSync').addEventListener('click', syncSheets);
+el('searchInput')?.addEventListener('input', render);
+el('filterRarity')?.addEventListener('change', render);
+el('filterLocation')?.addEventListener('change', render);
+el('sortBy')?.addEventListener('change', e => { state.sort = e.target.value; render(); });
+el('viewCard')?.addEventListener('click', () => { state.view = 'card'; el('viewCard').classList.add('active'); el('viewTable').classList.remove('active'); render(); });
+el('viewTable')?.addEventListener('click', () => { state.view = 'table'; el('viewTable').classList.add('active'); el('viewCard').classList.remove('active'); render(); });
+el('btnAdd')?.addEventListener('click', () => openModal());
+el('closeModal')?.addEventListener('click', () => el('itemModal').classList.add('hidden'));
+el('btnCancel')?.addEventListener('click', () => el('itemModal').classList.add('hidden'));
+el('btnSync')?.addEventListener('click', syncSheets);
 
 const dropzone = el('imageDropzone');
 const fileInput = el('itemImageFile');
-dropzone.addEventListener('click', e => {
+dropzone?.addEventListener('click', e => {
   if (e.target.id === 'btnRemoveImage') return;
-  fileInput.click();
+  fileInput?.click();
 });
-fileInput.addEventListener('change', e => handleImageFile(e.target.files[0]));
+fileInput?.addEventListener('change', e => handleImageFile(e.target.files[0]));
 ['dragenter', 'dragover'].forEach(evt =>
-  dropzone.addEventListener(evt, e => {
+  dropzone?.addEventListener(evt, e => {
     e.preventDefault();
     dropzone.classList.add('dragover');
   })
 );
 ['dragleave', 'drop'].forEach(evt =>
-  dropzone.addEventListener(evt, e => {
+  dropzone?.addEventListener(evt, e => {
     e.preventDefault();
     dropzone.classList.remove('dragover');
   })
 );
-dropzone.addEventListener('drop', e => handleImageFile(e.dataTransfer.files[0]));
-el('btnRemoveImage').addEventListener('click', e => {
+dropzone?.addEventListener('drop', e => handleImageFile(e.dataTransfer.files[0]));
+el('btnRemoveImage')?.addEventListener('click', e => {
   e.stopPropagation();
   pendingImageData = '';
-  fileInput.value = '';
+  if (fileInput) fileInput.value = '';
   setPreviewImage('');
 });
 
-el('btnSettings').addEventListener('click', () => { el('apiUrlInput').value = TrackerAPI.getUrl(); el('settingsModal').classList.remove('hidden'); });
-el('closeSettings').addEventListener('click', () => el('settingsModal').classList.add('hidden'));
-el('btnClearApi').addEventListener('click', () => { TrackerAPI.setUrl(''); el('apiUrlInput').value = ''; syncSheets(); });
-el('btnSaveApi').addEventListener('click', () => { TrackerAPI.setUrl(el('apiUrlInput').value); el('settingsModal').classList.add('hidden'); syncSheets(); });
+el('btnSettings')?.addEventListener('click', () => { el('apiUrlInput').value = TrackerAPI.getUrl(); el('settingsModal').classList.remove('hidden'); });
+el('closeSettings')?.addEventListener('click', () => el('settingsModal').classList.add('hidden'));
+el('btnClearApi')?.addEventListener('click', () => { TrackerAPI.setUrl(''); el('apiUrlInput').value = ''; syncSheets(); });
+el('btnSaveApi')?.addEventListener('click', () => { TrackerAPI.setUrl(el('apiUrlInput').value); el('settingsModal').classList.add('hidden'); syncSheets(); });
 
 applyTheme();
+renderGameCover();
 populateFilters();
 render();
+switchPage('home');
 if (TrackerAPI.getUrl()) syncSheets();
