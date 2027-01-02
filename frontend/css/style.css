@@ -366,155 +366,121 @@ body.dark .badge {
 }
 
 /* ==================== EXACT CARD MATCH (image_297dde) ==================== */
+/* ==================== CLEAN CRYSTAL CARD (NO BOX GAP) ==================== */
 .cards-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
 }
 
-.cards-grid .item-card,
-.cards-grid .card {
+.cards-grid > * {
   position: relative;
   overflow: hidden;
-  border-radius: 14px;
-  padding: 0 !important;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  color: #f1f5f9 !important;
-  background: #0d1a3d !important;
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  border: 1.5px solid #2648ad !important;
-  box-shadow: 0 10px 24px rgba(3, 8, 22, 0.55) !important;
+  border-radius: 16px;
+  padding: 14px;
+  color: #f8fafc;
+  background: linear-gradient(165deg, #162b5c 0%, #0b1633 55%, #070f24 100%);
+  border: 1px solid rgba(96, 165, 250, 0.52);
+  box-shadow:
+    0 14px 30px rgba(2, 6, 23, 0.58),
+    inset 0 1px 0 rgba(191, 219, 254, 0.32);
 }
 
-.cards-grid .item-card::before,
-.cards-grid .card::before,
-.cards-grid .item-card::after,
-.cards-grid .card::after {
-  display: none !important;
-  content: none !important;
+/* Kilau crystal tipis di tepi atas, bukan pita abu-abu di tengah */
+.cards-grid > *::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 68px;
+  background: linear-gradient(180deg, rgba(147, 197, 253, 0.14), transparent);
+  pointer-events: none;
 }
 
-.cards-grid .item-card .item-banner,
-.cards-grid .item-card .card-banner,
-.cards-grid .item-card .thumb {
-  width: 100% !important;
-  min-height: 136px;
-  padding: 18px 14px 14px;
-  border-radius: 0 !important;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  background: #12214b !important;
-  border: none !important;
-  border-bottom: 1px solid rgba(77, 124, 254, 0.28) !important;
-  box-shadow: none !important;
-}
-
-.cards-grid .item-card .item-banner img,
-.cards-grid .item-card .card-banner img {
-  width: 48px;
-  height: 48px;
-  object-fit: contain;
-  filter: none;
-}
-
-.cards-grid .item-card .item-code {
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: #dbeafe !important;
-  letter-spacing: 0.01em;
-}
-
-.cards-grid .item-card .item-body,
-.cards-grid .item-card > :not(.item-banner):not(.card-banner):not(.thumb) {
+.cards-grid > * > * {
   position: relative;
   z-index: 1;
 }
 
-.cards-grid .item-card .item-title,
-.cards-grid .item-card h3 {
-  margin: 12px 14px 6px;
-  font-size: 1rem;
-  font-weight: 700;
-  color: #f8fafc !important;
-}
-
-.cards-grid .item-card .item-meta {
+/* Paksa banner/thumb menyatu penuh ke pinggir atas kartu */
+.cards-grid > * > :first-child:not(h3):not(h4):not(.item-title) {
+  margin: -14px -14px 12px !important;
+  width: calc(100% + 28px) !important;
+  min-height: 132px;
+  padding: 18px 14px 14px !important;
+  border-radius: 15px 15px 0 0 !important;
+  background: linear-gradient(180deg, rgba(37, 99, 235, 0.24) 0%, rgba(15, 29, 64, 0.72) 100%) !important;
+  border: 0 !important;
+  border-bottom: 1px solid rgba(147, 197, 253, 0.22) !important;
+  box-shadow: none !important;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 8px;
-  margin: 0 14px 10px;
-  font-size: 0.82rem;
-  color: #94a3b8 !important;
 }
 
-.cards-grid .item-card .rarity-pill {
-  display: inline-block;
-  padding: 3px 9px;
-  border-radius: 6px;
-  font-size: 0.8rem;
+.cards-grid img {
+  max-width: 52px;
+  max-height: 52px;
+  object-fit: contain;
+}
+
+.cards-grid h3,
+.cards-grid h4,
+.cards-grid .item-title {
+  margin: 0 0 8px;
+  font-size: 1.02rem;
   font-weight: 700;
-  font-style: italic;
-  background: #dcebe8;
-  color: #16324f;
-  border: none;
+  color: #f8fafc;
 }
 
-.cards-grid .item-card .item-checks {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-  margin: 0 14px 12px;
-}
-
-.cards-grid .item-card .item-checks label {
+.cards-grid label {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   padding: 5px 9px;
-  border-radius: 7px;
-  background: #091229;
-  border: 1px solid rgba(71, 105, 179, 0.28);
-  color: #e2e8f0 !important;
+  margin: 0 6px 6px 0;
+  border-radius: 8px;
+  background: rgba(6, 12, 28, 0.72);
+  border: 1px solid rgba(96, 165, 250, 0.22);
+  color: #e2e8f0;
   font-size: 0.82rem;
-  font-weight: 500;
   cursor: pointer;
 }
 
-.cards-grid .item-card .item-checks input[type="checkbox"] {
+.cards-grid input[type="checkbox"] {
   width: 14px;
   height: 14px;
   margin: 0;
-  accent-color: #2563eb;
-  cursor: pointer;
+  accent-color: #3b82f6;
 }
 
-.cards-grid .item-card .item-actions {
-  display: flex;
-  gap: 6px;
-  margin: 0 14px 14px;
-}
-
-.cards-grid .item-card .item-actions button {
+.cards-grid button {
   font: inherit;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  padding: 4px 10px;
-  border-radius: 6px;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  background: #e2e8f0;
-  color: #0f172a;
+  padding: 5px 11px;
+  border-radius: 8px;
+  border: 1px solid rgba(147, 197, 253, 0.35);
+  background: rgba(30, 58, 138, 0.55);
+  color: #f8fafc;
   cursor: pointer;
 }
 
-.cards-grid .item-card .item-actions button:hover {
-  background: #cbd5e1;
+.cards-grid button:hover {
+  background: rgba(37, 99, 235, 0.85);
+}
+
+@media (max-width: 1120px) {
+  .cards-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .cards-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* ==================== ABOUT & OPTIONS ==================== */
