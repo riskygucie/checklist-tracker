@@ -98,7 +98,8 @@
           <option value="name-desc">Sort: Nama (Z–A)</option>
           <option value="location-asc">Sort: Lokasi (A–Z)</option>
           <option value="location-desc">Sort: Lokasi (Z–A)</option>
-          <option value="rarity-asc">Sort: Rarity (A–Z)</option>
+          <option value="rarity-asc">Sort: Rarity (Tier)</option>
+          <option value="rarity-desc">Sort: Rarity (Tier ↓)</option>
           <option value="no-asc">Sort: No (1–200)</option>
         </select>
         <div class="view-toggle">
@@ -391,6 +392,79 @@
           document.getElementById('qrModal')?.classList.add('hidden');
         }
       }, true);
+
+      const RARITY_ORDER = [
+        'common',
+        'uncommon',
+        'rare',
+        'epic',
+        'legendary',
+        'mythical',
+        'divine',
+        'prismatic',
+        'cosmic',
+        'abyssal',
+        'primal',
+        'ethereal',
+        'draconic',
+        'secret',
+      ];
+
+      const getRarityRank = (el) => {
+        const text = (
+          el.querySelector('.rarity-pill, .badge-rarity, [data-rarity]')?.textContent ||
+          el.dataset.rarity ||
+          el.textContent ||
+          ''
+        )
+          .trim()
+          .toLowerCase();
+
+        const idx = RARITY_ORDER.findIndex((r) => text.includes(r));
+        return idx === -1 ? RARITY_ORDER.length : idx;
+      };
+
+      const applyRaritySort = () => {
+        const sortSelect = document.getElementById('sortBy');
+        const container = document.getElementById('itemsContainer');
+        if (!sortSelect || !container) return;
+
+        const mode = sortSelect.value;
+        if (mode !== 'rarity-asc' && mode !== 'rarity-desc') return;
+
+        const dir = mode === 'rarity-desc' ? -1 : 1;
+        const tbody = container.querySelector('tbody');
+        const parent = tbody || container;
+        const items = Array.from(parent.children).filter((el) => el.tagName !== 'THEAD');
+
+        if (items.length < 2) return;
+
+        items.sort((a, b) => {
+          const diff = (getRarityRank(a) - getRarityRank(b)) * dir;
+          if (diff !== 0) return diff;
+          return (a.textContent || '').localeCompare(b.textContent || '', 'id');
+        });
+
+        const frag = document.createDocumentFragment();
+        items.forEach((el) => frag.appendChild(el));
+        parent.appendChild(frag);
+      };
+
+      document.addEventListener('change', (e) => {
+        if (e.target?.id === 'sortBy') {
+          requestAnimationFrame(applyRaritySort);
+        }
+      });
+
+      const container = document.getElementById('itemsContainer');
+      if (container) {
+        let timer = null;
+        const observer = new MutationObserver(() => {
+          clearTimeout(timer);
+          timer = setTimeout(applyRaritySort, 40);
+        });
+        observer.observe(container, { childList: true, subtree: true });
+      }
     })();
   </script>
 </body>
